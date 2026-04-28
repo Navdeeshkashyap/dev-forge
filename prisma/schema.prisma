@@ -1,0 +1,30 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Immutable record of every status change on a ticket.
+// Written by controllers whenever ticket.status changes.
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  ticketId   String   // MongoDB ObjectId as string
+  changedBy  String   // MongoDB User ObjectId as string
+  action     String   // "status_change" | "escalation" | "assignment" | "resolution"
+  fromValue  String?
+  toValue    String?
+  createdAt  DateTime @default(now())
+}
+
+// Daily snapshot for the transparency dashboard charts.
+model AnalyticsSnapshot {
+  id              Int      @id @default(autoincrement())
+  date            DateTime @unique
+  totalOpen       Int      @default(0)
+  totalResolved   Int      @default(0)
+  slaBreachCount  Int      @default(0)
+  avgResolutionHr Float    @default(0)
+}

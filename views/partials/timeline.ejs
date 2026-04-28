@@ -1,0 +1,41 @@
+<!-- ticket timeline — pass ticket object as `t` -->
+<div class="timeline">
+  <div class="tl-item done">
+    <div class="tl-dot"></div>
+    <div class="tl-body">
+      <span class="tl-label">Filed</span>
+      <span class="tl-time"><%= new Date(t.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) %></span>
+    </div>
+  </div>
+  <div class="tl-item <%= t.assignedTo ? 'done' : 'pending' %>">
+    <div class="tl-dot"></div>
+    <div class="tl-body">
+      <span class="tl-label">Assigned<% if (t.assignedTo) { %> to <%= t.assignedTo.name %><% } %></span>
+    </div>
+  </div>
+  <div class="tl-item <%= ['in_progress','resolved','disputed','closed'].includes(t.status) ? 'done' : 'pending' %>">
+    <div class="tl-dot"></div>
+    <div class="tl-body"><span class="tl-label">In progress</span></div>
+  </div>
+  <% if (t.status === 'resolved') { %>
+    <div class="tl-item done resolved">
+      <div class="tl-dot"></div>
+      <div class="tl-body"><span class="tl-label">Resolved</span></div>
+    </div>
+  <% } else if (t.status === 'disputed') { %>
+    <div class="tl-item done disputed">
+      <div class="tl-dot"></div>
+      <div class="tl-body"><span class="tl-label">Disputed</span></div>
+    </div>
+  <% } else if (t.status === 'closed') { %>
+    <div class="tl-item done">
+      <div class="tl-dot"></div>
+      <div class="tl-body"><span class="tl-label">Closed</span></div>
+    </div>
+  <% } else { %>
+    <div class="tl-item pending">
+      <div class="tl-dot"></div>
+      <div class="tl-body"><span class="tl-label">Awaiting resolution</span></div>
+    </div>
+  <% } %>
+</div>

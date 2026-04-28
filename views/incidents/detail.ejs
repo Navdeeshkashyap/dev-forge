@@ -1,0 +1,131 @@
+<%- include('../partials/header', { title: title }) %>
+
+<main class="container">
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb">
+    <a href="/incidents">Incidents</a>
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="opacity:.3">
+      <polyline points="9 18 15 12 9 6"/>
+    </svg>
+    <span class="truncate" style="max-width:300px;display:inline-block;vertical-align:bottom">
+      <%= incident.title %>
+    </span>
+  </div>
+
+  <!-- Header -->
+  <div class="flex gap-1 flex-wrap mb-2">
+    <span class="badge" style="background:var(--red-bg);color:#fca5a5;border-color:rgba(239,68,68,.22);text-transform:capitalize">
+      <%= incident.incidentType %>
+    </span>
+    <span class="badge badge-<%= incident.status %>"><%= incident.status %></span>
+  </div>
+
+  <h1 class="ticket-detail-title"><%= incident.title %></h1>
+
+  <div class="detail-meta">
+    <span>Reported by <strong style="color:var(--text-2)"><%= incident.reportedBy?.name %></strong></span>
+    <span><%= incident.location %></span>
+    <span><%= new Date(incident.createdAt).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}) %></span>
+  </div>
+
+  <div class="two-col">
+
+    <!-- Main column -->
+    <div>
+
+      <!-- Description -->
+      <div class="panel mb-3">
+        <p class="section-head">Description</p>
+        <p style="color:var(--text-2);line-height:1.8;font-size:13px"><%= incident.description %></p>
+      </div>
+
+      <!-- Evidence -->
+      <% if (incident.attachments && incident.attachments.length > 0) { %>
+        <div class="panel mb-3">
+          <p class="section-head">Evidence</p>
+          <div class="attachment-grid">
+            <% incident.attachments.forEach(url => { %>
+              <a href="<%= url %>" target="_blank">
+                <img src="<%= url %>" class="attachment-img" alt="Evidence" />
+              </a>
+            <% }) %>
+          </div>
+        </div>
+      <% } %>
+
+      <!-- CCTV footage requests -->
+      <div class="panel mb-3">
+        <p class="section-head">CCTV Footage Requests (<%= incident.footageRequests.length %>)</p>
+        <% if (incident.footageRequests.length === 0) { %>
+          <p class="t-sm t-dim">No footage requests generated.</p>
+        <% } else { %>
+          <% incident.footageRequests.forEach(fr => { %>
+            <div class="footage-row">
+              <div class="footage-zone"><%= fr.zone %></div>
+              <div class="footage-time"><%= fr.timeRange %></div>
+              <span class="badge badge-<%= fr.status %>" style="margin-top:4px">
+                <%= fr.status.replace('_',' ') %>
+              </span>
+            </div>
+          <% }) %>
+        <% } %>
+      </div>
+
+      <!-- FIR Draft -->
+      <% if (incident.firDraft) { %>
+        <div class="panel mb-3">
+          <p class="section-head">FIR Draft</p>
+          <div class="alert alert-warning" style="margin-bottom:12px">
+            Auto-generated FIR draft — review and submit to the security office.
+          </div>
+          <pre style="background:var(--bg-2);border:1px solid var(--border);border-radius:var(--r2);padding:16px;font-size:11px;color:var(--text-2);white-space:pre-wrap;font-family:'JetBrains Mono',monospace;line-height:1.65"><%= incident.firDraft %></pre>
+        </div>
+      <% } %>
+
+      <!-- Linked incidents -->
+      <% if (incident.linkedIncidents && incident.linkedIncidents.length > 0) { %>
+        <div class="panel">
+          <p class="section-head">Linked Incidents (<%= incident.linkedIncidents.length %>)</p>
+          <% incident.linkedIncidents.forEach(li => { %>
+            <a href="/incidents/<%= li._id %>" class="incident-item" style="margin-bottom:8px">
+              <div class="fw-5 t-sm mb-1"><%= li.title %></div>
+              <span class="badge badge-<%= li.status %>"><%= li.status %></span>
+            </a>
+          <% }) %>
+        </div>
+      <% } %>
+
+    </div>
+
+    <!-- Sidebar -->
+    <div>
+      <div class="panel">
+        <p class="section-head">Incident details</p>
+        <div class="info-row">
+          <span class="info-key">Type</span>
+          <span class="info-val" style="text-transform:capitalize"><%= incident.incidentType %></span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Status</span>
+          <span class="info-val"><span class="badge badge-<%= incident.status %>"><%= incident.status %></span></span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Location</span>
+          <span class="info-val"><%= incident.location %></span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Reported</span>
+          <span class="info-val mono t-xs"><%= new Date(incident.createdAt).toLocaleDateString('en-IN') %></span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">CCTV requests</span>
+          <span class="info-val mono fw-5"><%= incident.footageRequests.length %></span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

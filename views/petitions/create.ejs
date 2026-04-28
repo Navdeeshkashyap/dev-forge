@@ -1,0 +1,55 @@
+<%- include('../partials/header', { title: 'New Petition' }) %>
+
+<main class="container-sm">
+
+  <div class="page-header">
+    <div>
+      <h1>Start a petition</h1>
+      <p class="sub">Rally students around a campus improvement</p>
+    </div>
+    <a href="/petitions" class="btn btn-ghost btn-sm">← Back</a>
+  </div>
+
+  <form action="/petitions" method="POST">
+
+    <div class="form-group">
+      <label for="title">Petition title</label>
+      <input type="text" id="title" name="title"
+        placeholder="e.g. Request for 24/7 library access during exams"
+        required maxlength="150" autofocus />
+    </div>
+
+    <div class="form-group">
+      <label for="category">Category</label>
+      <select id="category" name="category" required>
+        <option value="" disabled selected>Select a category</option>
+        <% CATEGORIES.forEach(cat => { %>
+          <option value="<%= cat %>"><%= cat %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea id="description" name="description"
+        placeholder="Explain the proposal clearly — why it matters, who benefits, and how it could be implemented…"
+        required maxlength="3000"></textarea>
+      <p class="hint">Max 3000 characters. A detailed, well-argued petition gets more signatures.</p>
+    </div>
+
+    <hr class="divider" />
+
+    <div class="flex gap-2 items-c">
+      <button type="submit" class="btn btn-primary">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+        Submit petition
+      </button>
+      <a href="/petitions" class="btn btn-ghost">Cancel</a>
+    </div>
+
+  </form>
+</main>
+
+<%- include('../partials/footer') %>

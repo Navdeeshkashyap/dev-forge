@@ -1,0 +1,16 @@
+<%
+/*
+  Usage: include('partials/statCard', { title, value, icon, accent })
+  accent: 'lime' | 'coral' | 'peach' | 'orange'
+  icon:   lucide icon name string e.g. 'ticket'
+*/
+const _accent = accent || 'lime';
+const _icon   = icon   || 'layers';
+%>
+<div class="stat-card accent-<%= _accent %>">
+  <div class="stat-card-icon">
+    <i data-lucide="<%= _icon %>" width="18" height="18"></i>
+  </div>
+  <div class="stat-card-value"><%= value %></div>
+  <div class="stat-card-label"><%= title %></div>
+</div>

@@ -1,0 +1,145 @@
+<%- include('../partials/header', { title: title }) %>
+
+<% const GOAL = 50; %>
+<% const pct  = Math.min(100, Math.round((petition.signatureCount / GOAL) * 100)); %>
+<% const reached = petition.signatureCount >= GOAL; %>
+
+<main class="container">
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb">
+    <a href="/petitions">Petitions</a>
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="opacity:.3"><polyline points="9 18 15 12 9 6"/></svg>
+    <span class="truncate" style="max-width:300px;display:inline-block;vertical-align:bottom"><%= petition.title %></span>
+  </div>
+
+  <!-- Badges + title -->
+  <div class="flex gap-1 flex-wrap mb-2">
+    <span class="badge badge-<%= petition.category %>"><%= petition.category %></span>
+    <span class="badge badge-<%= petition.status %>"><%= petition.status %></span>
+    <% if (reached) { %>
+      <span class="badge" style="background:var(--green-bg);color:var(--green-l);border-color:rgba(22,163,74,.25)">Goal reached</span>
+    <% } %>
+  </div>
+
+  <h1 class="ticket-detail-title"><%= petition.title %></h1>
+
+  <div class="detail-meta">
+    <span>Started by <strong style="color:var(--text-2)"><%= petition.createdBy?.name %></strong></span>
+    <span><%= new Date(petition.createdAt).toLocaleString('en-IN',{dateStyle:'medium'}) %></span>
+  </div>
+
+  <!-- Progress strip -->
+  <div class="panel mb-3">
+    <div class="flex items-c justify-b mb-2">
+      <span class="t-sm" style="color:var(--text-2)">
+        <span class="mono fw-6" style="font-size:18px;color:<%= reached ? 'var(--green-l)' : 'var(--text)' %>"><%= petition.signatureCount %></span>
+        &nbsp;of <%= GOAL %> signatures
+      </span>
+      <span class="mono t-xs" style="color:<%= reached ? 'var(--green-l)' : 'var(--text-3)' %>"><%= pct %>%</span>
+    </div>
+    <div style="height:4px;background:var(--bg-3);border-radius:99px;overflow:hidden">
+      <div style="height:100%;border-radius:99px;width:<%= pct %>%;background:<%= reached ? 'var(--green)' : 'var(--green-l)' %>"></div>
+    </div>
+    <p class="t-xs t-dim" style="margin-top:6px">
+      <% if (!reached) { %><%= GOAL - petition.signatureCount %> more signatures needed to trigger an official authority review
+      <% } else { %>This petition has enough signatures for an official review. Awaiting authority response.<% } %>
+    </p>
+  </div>
+
+  <div class="two-col">
+
+    <!-- Left -->
+    <div>
+
+      <!-- Proposal -->
+      <div class="panel mb-3">
+        <p class="section-head">Proposal</p>
+        <p style="color:var(--text-2);line-height:1.9;font-size:13px;white-space:pre-wrap"><%= petition.description %></p>
+      </div>
+
+      <!-- Signers -->
+      <div class="panel">
+        <p class="section-head">People who signed (<%= petition.signatureCount %>)</p>
+
+        <% if (petition.signers.length === 0) { %>
+          <p class="empty-state">No signatures yet. Be the first to sign.</p>
+        <% } else { %>
+          <div style="display:flex;flex-wrap:wrap;gap:4px">
+            <% petition.signers.slice(0,40).forEach((s) => { %>
+              <div style="
+                background:var(--bg-2);border:1px solid var(--border);
+                border-radius:var(--r2);padding:3px 8px;
+                font-size:11px;color:var(--text-2);
+              "><%= s.name.split(' ')[0] %></div>
+            <% }) %>
+            <% if (petition.signers.length > 40) { %>
+              <div style="background:var(--bg-2);border:1px solid var(--border);border-radius:var(--r2);padding:3px 8px;font-size:11px;color:var(--text-3)">
+                +<%= petition.signers.length - 40 %> more
+              </div>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+
+    </div>
+
+    <!-- Right sidebar -->
+    <div>
+
+      <!-- Sign CTA -->
+      <div class="panel mb-3" style="text-align:center">
+        <% if (user && user.role === 'student') { %>
+          <% if (hasSigned) { %>
+            <p class="t-sm" style="color:var(--green-l);font-weight:500;margin-bottom:8px">You've signed this petition.</p>
+            <p class="t-xs t-dim mb-3">Thank you for your support.</p>
+            <a href="/petitions" class="btn btn-ghost btn-sm w-full">← Back to petitions</a>
+          <% } else { %>
+            <p class="t-sm t-dim" style="margin-bottom:12px;line-height:1.6">
+              Add your name to show support and push this petition closer to an official review.
+            </p>
+            <form action="/petitions/<%= petition._id %>/sign" method="POST">
+              <button type="submit" class="btn btn-primary w-full btn-lg">Sign this petition</button>
+            </form>
+            <p class="t-xs t-dim" style="margin-top:8px">Your name will be visible to other students.</p>
+          <% } %>
+        <% } else if (!user) { %>
+          <p class="t-sm t-dim" style="margin-bottom:12px">Sign in to add your name to this petition.</p>
+          <a href="/auth/login" class="btn btn-primary w-full">Sign in to sign</a>
+        <% } else { %>
+          <p class="t-sm t-dim">Only students can sign petitions.</p>
+        <% } %>
+      </div>
+
+      <!-- Details -->
+      <div class="panel mb-3">
+        <p class="section-head">Details</p>
+        <div class="info-row"><span class="info-key">Category</span>   <span class="info-val"><span class="badge badge-<%= petition.category %>"><%= petition.category %></span></span></div>
+        <div class="info-row"><span class="info-key">Status</span>     <span class="info-val"><span class="badge badge-<%= petition.status %>"><%= petition.status %></span></span></div>
+        <div class="info-row"><span class="info-key">Signatures</span> <span class="info-val mono fw-5"><%= petition.signatureCount %></span></div>
+        <div class="info-row"><span class="info-key">Goal</span>       <span class="info-val mono"><%= GOAL %></span></div>
+        <div class="info-row"><span class="info-key">Started</span>    <span class="info-val mono t-xs"><%= new Date(petition.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %></span></div>
+      </div>
+
+      <!-- Share hint -->
+      <p class="t-xs t-dim" style="line-height:1.6;margin-bottom:12px">
+        Share this page's link with classmates who are also affected to gather more signatures faster.
+      </p>
+
+      <!-- Admin actions -->
+      <% if (user && (user.role === 'admin' || user.role === 'moderator')) { %>
+        <div class="panel">
+          <p class="section-head">Admin</p>
+          <form action="/admin/petitions/<%= petition._id %>/delete" method="POST"
+            onsubmit="return confirm('Permanently delete this petition?')">
+            <button type="submit" class="btn btn-danger btn-sm w-full">Delete petition</button>
+          </form>
+        </div>
+      <% } %>
+
+    </div>
+  </div>
+
+</main>
+
+<%- include('../partials/footer') %>

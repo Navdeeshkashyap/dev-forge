@@ -1,0 +1,210 @@
+<%- include('../partials/header', { title: 'Reports' }) %>
+
+<style>
+  @media print {
+    .navbar { display: none !important; }
+    .btn    { display: none !important; }
+    .page-header .flex { display: none !important; }
+    .print-stats { display: flex !important; }
+    main { padding-top: 0 !important; }
+  }
+  .print-stats { display: none; }
+  .rate-bar-wrap { background: var(--bg-3); border-radius: 99px; height: 6px; overflow: hidden; min-width: 80px; }
+  .rate-bar-fill { height: 100%; border-radius: 99px; background: var(--green); }
+</style>
+
+<main class="container">
+
+  <!-- Print-only stats summary (top) -->
+  <div class="print-stats" style="gap:24px;margin-bottom:24px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-2)">
+    <span>Resolve — Complaints Report</span>
+    <span>Generated: <%= new Date().toLocaleDateString('en-IN', { dateStyle: 'long' }) %></span>
+    <span>Total: <%= totalTickets %></span>
+    <span>Resolved: <%= resolvedTickets %></span>
+    <span>Open: <%= openTickets %></span>
+    <span>SLA Breaches: <%= slaBreaches %></span>
+  </div>
+
+  <!-- Page header -->
+  <div class="page-header">
+    <div>
+      <h1>Reports</h1>
+      <p class="sub">Platform analytics &amp; audit trail</p>
+    </div>
+    <div class="flex gap-1">
+      <a href="/reports/export" class="btn btn-ghost btn-sm">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="margin-right:4px">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Export CSV
+      </a>
+      <button onclick="window.print()" class="btn btn-ghost btn-sm">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="margin-right:4px">
+          <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>
+        </svg>
+        Print PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats strip -->
+  <div class="stats-grid" style="margin-bottom:28px">
+    <div class="stat-card">
+      <div class="num"><%= totalTickets %></div>
+      <div class="lbl">Total complaints</div>
+    </div>
+    <div class="stat-card">
+      <div class="num green"><%= resolvedTickets %></div>
+      <div class="lbl">Resolved</div>
+    </div>
+    <div class="stat-card">
+      <div class="num" style="color:var(--blue)"><%= openTickets %></div>
+      <div class="lbl">Open</div>
+    </div>
+    <div class="stat-card">
+      <div class="num red"><%= slaBreaches %></div>
+      <div class="lbl">SLA breaches</div>
+    </div>
+    <div class="stat-card">
+      <div class="num amber"><%= totalIncidents %></div>
+      <div class="lbl">Incidents</div>
+    </div>
+    <div class="stat-card">
+      <div class="num"><%= totalPetitions %></div>
+      <div class="lbl">Petitions</div>
+    </div>
+  </div>
+
+  <!-- Two-column: category table + authority table -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px">
+
+    <!-- Resolution rate by category -->
+    <div>
+      <div class="flex items-center justify-between mb-2">
+        <h2 style="font-size:15px;font-weight:600;letter-spacing:-.3px">By category</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th style="text-align:right">Total</th>
+              <th style="text-align:right">Resolved</th>
+              <th>Rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% byCategory.forEach(row => { %>
+              <%
+                const rate = row.total > 0 ? Math.round((row.resolved / row.total) * 100) : 0;
+                const rateColor = rate >= 75 ? 'var(--green)' : rate >= 40 ? 'var(--amber)' : 'var(--red)';
+              %>
+              <tr>
+                <td><span class="badge badge-<%= row._id %>"><%= row._id %></span></td>
+                <td class="mono fw-5" style="text-align:right"><%= row.total %></td>
+                <td class="mono" style="text-align:right;color:var(--green-l)"><%= row.resolved %></td>
+                <td style="min-width:120px">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <div class="rate-bar-wrap" style="flex:1">
+                      <div class="rate-bar-fill" style="width:<%= rate %>%;background:<%= rateColor %>"></div>
+                    </div>
+                    <span class="mono t-xs" style="color:<%= rateColor %>;width:32px;text-align:right"><%= rate %>%</span>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+            <% if (!byCategory.length) { %>
+              <tr><td colspan="4" class="t-dim" style="text-align:center;padding:24px">No data yet</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Authority performance -->
+    <div>
+      <div class="flex items-center justify-between mb-2">
+        <h2 style="font-size:15px;font-weight:600;letter-spacing:-.3px">Authority performance</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Authority</th>
+              <th style="text-align:right">Assigned</th>
+              <th style="text-align:right">Resolved</th>
+              <th style="text-align:right">Rate</th>
+              <th style="text-align:right">Avg votes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% byAuthority.forEach(row => { %>
+              <tr>
+                <td class="fw-5 t-sm"><%= row.name %></td>
+                <td class="mono" style="text-align:right"><%= row.total %></td>
+                <td class="mono" style="text-align:right;color:var(--green-l)"><%= row.resolved %></td>
+                <td style="text-align:right">
+                  <span class="mono t-xs" style="color:<%= row.rate >= 75 ? 'var(--green-l)' : row.rate >= 40 ? 'var(--amber)' : 'var(--red)' %>">
+                    <%= row.rate %>%
+                  </span>
+                </td>
+                <td class="mono t-xs t-dim" style="text-align:right"><%= row.avgVotes %></td>
+              </tr>
+            <% }) %>
+            <% if (!byAuthority.length) { %>
+              <tr><td colspan="5" class="t-dim" style="text-align:center;padding:24px">No data yet</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Audit trail -->
+  <div class="flex items-center justify-between mb-2">
+    <h2 style="font-size:15px;font-weight:600;letter-spacing:-.3px">Recent actions</h2>
+    <span class="mono t-xs t-dim">Last <%= recentAudit.length %> entries</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:160px">When</th>
+          <th>Actor</th>
+          <th>Action</th>
+          <th>Entity</th>
+          <th>Detail</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% recentAudit.forEach(entry => { %>
+          <tr>
+            <td class="mono t-xs t-dim" style="white-space:nowrap">
+              <%= new Date(entry.createdAt).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' }) %>
+            </td>
+            <td>
+              <span class="fw-5 t-sm"><%= entry.actorName || '—' %></span>
+              <% if (entry.actorRole) { %>
+                <span class="nav-role-chip <%= entry.actorRole %>" style="margin-left:4px"><%= entry.actorRole %></span>
+              <% } %>
+            </td>
+            <td>
+              <span class="mono t-xs" style="color:var(--green-l)"><%= entry.action %></span>
+            </td>
+            <td class="t-xs t-dim"><%= entry.entity || '—' %></td>
+            <td class="t-xs" style="color:var(--text-2);max-width:260px">
+              <%= entry.detail ? (entry.detail.length > 80 ? entry.detail.slice(0,80) + '…' : entry.detail) : '—' %>
+            </td>
+          </tr>
+        <% }) %>
+        <% if (!recentAudit.length) { %>
+          <tr><td colspan="5" class="t-dim" style="text-align:center;padding:24px">No audit entries yet</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+
+</main>
+
+<%- include('../partials/footer') %>

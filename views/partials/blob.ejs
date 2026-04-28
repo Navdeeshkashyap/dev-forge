@@ -1,0 +1,26 @@
+<%
+/*
+  Decorative SVG blob — drop anywhere inside a relative-positioned card.
+  Usage: include('partials/blob', { color, top, right, size, opacity })
+  Defaults: color='#C8FF54', top='-30px', right='-30px', size='160', opacity='0.45'
+*/
+const _color   = color   || '#C8FF54';
+const _top     = top     || '-30px';
+const _right   = right   || '-30px';
+const _size    = size    || '160';
+const _opacity = opacity || '0.45';
+%>
+<svg
+  aria-hidden="true"
+  style="position:absolute;top:<%= _top %>;right:<%= _right %>;pointer-events:none;opacity:<%= _opacity %>;z-index:0;"
+  width="<%= _size %>"
+  height="<%= _size %>"
+  viewBox="0 0 200 200"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <path
+    fill="<%= _color %>"
+    d="M44.8,-62.3C56.9,-53.4,64,-37.6,68.4,-21.2C72.8,-4.8,74.6,12.2,69.5,27.1C64.4,42,52.3,54.8,38,62.4C23.7,70,7.3,72.4,-9.4,70.8C-26.1,69.1,-43.2,63.4,-55.4,52.4C-67.6,41.3,-74.9,24.9,-74.6,8.8C-74.3,-7.3,-66.3,-23.1,-56,-36.3C-45.6,-49.5,-32.8,-60.2,-18.6,-67C-4.4,-73.8,11.1,-76.7,25.4,-72.8C39.7,-68.9,52.8,-58.2,44.8,-62.3Z"
+    transform="translate(100 100)"
+  />
+</svg>

@@ -1,0 +1,16 @@
+<%
+/*
+  Usage: include('partials/statusPill', { status })
+  status: 'open' | 'in_progress' | 'resolved' | 'breached' | 'disputed' | 'closed'
+*/
+const _labels = {
+  open:        'Open',
+  in_progress: 'In Progress',
+  resolved:    'Resolved',
+  breached:    'SLA Breached',
+  disputed:    'Disputed',
+  closed:      'Closed',
+};
+const _label = _labels[status] || status;
+%>
+<span class="status-pill <%= status %>"><%= _label %></span>

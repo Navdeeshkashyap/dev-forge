@@ -1,0 +1,95 @@
+<%- include('partials/header', { title: 'Search' }) %>
+
+<main class="container">
+
+  <div class="page-header">
+    <h1>Search</h1>
+  </div>
+
+  <!-- Search form -->
+  <form action="/search" method="GET" style="margin-bottom:32px">
+    <div class="flex gap-2 items-c">
+      <input type="text" name="q" value="<%= q %>"
+        placeholder="Search complaints and petitions…"
+        autofocus style="max-width:480px" />
+      <button type="submit" class="btn btn-primary">Search</button>
+      <% if (q) { %>
+        <a href="/search" class="btn btn-ghost">Clear</a>
+      <% } %>
+    </div>
+  </form>
+
+  <% if (q) { %>
+
+    <!-- Complaints section -->
+    <div class="mb-4">
+      <div class="flex items-c justify-b mb-2">
+        <h2 style="font-size:13px;font-weight:500;color:var(--text-2);text-transform:uppercase;letter-spacing:0.4px">
+          Complaints
+          <span class="mono t-dim" style="font-size:11px;margin-left:6px;text-transform:none;letter-spacing:0"><%= tickets.length %> result<%= tickets.length !== 1 ? 's' : '' %></span>
+        </h2>
+        <% if (tickets.length > 0) { %>
+          <a href="/tickets" class="t-xs t-dim">Browse all →</a>
+        <% } %>
+      </div>
+
+      <% if (tickets.length === 0) { %>
+        <p class="empty-state">No complaints match "<%= q %>".</p>
+      <% } else { %>
+        <div class="issue-list stagger">
+          <% tickets.forEach(ticket => { %>
+            <a href="/tickets/<%= ticket._id %>" class="issue-row">
+              <span class="issue-votes"><%= ticket.upvoteCount %></span>
+              <span class="cat-dot" style="background:
+                <%= {Hostel:'#818cf8',Mess:'#f59e0b',WiFi:'#22d3ee',Academics:'#4ade80',Transport:'#f97316',Safety:'#ef4444',Other:'#555555'}[ticket.category] || '#555' %>
+              "></span>
+              <span class="issue-title"><%= ticket.title %></span>
+              <div class="issue-chips">
+                <span class="badge badge-<%= ticket.status %>"><%= ticket.status.replace('_',' ') %></span>
+              </div>
+              <span class="issue-date">
+                <%= new Date(ticket.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) %>
+              </span>
+            </a>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Petitions section -->
+    <div>
+      <div class="flex items-c justify-b mb-2">
+        <h2 style="font-size:13px;font-weight:500;color:var(--text-2);text-transform:uppercase;letter-spacing:0.4px">
+          Petitions
+          <span class="mono t-dim" style="font-size:11px;margin-left:6px;text-transform:none;letter-spacing:0"><%= petitions.length %> result<%= petitions.length !== 1 ? 's' : '' %></span>
+        </h2>
+        <% if (petitions.length > 0) { %>
+          <a href="/petitions" class="t-xs t-dim">Browse all →</a>
+        <% } %>
+      </div>
+
+      <% if (petitions.length === 0) { %>
+        <p class="empty-state">No petitions match "<%= q %>".</p>
+      <% } else { %>
+        <div class="issue-list stagger">
+          <% petitions.forEach(p => { %>
+            <a href="/petitions/<%= p._id %>" class="issue-row">
+              <span class="issue-votes"><%= p.signatureCount %></span>
+              <span class="cat-dot cat-dot-<%= p.category %>"></span>
+              <span class="issue-title"><%= p.title %></span>
+              <div class="issue-chips">
+                <span class="badge badge-<%= p.status %>"><%= p.status %></span>
+              </div>
+            </a>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+
+  <% } else { %>
+    <p class="empty-state">Enter a search term to find complaints and petitions.</p>
+  <% } %>
+
+</main>
+
+<%- include('partials/footer') %>

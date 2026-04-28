@@ -1,0 +1,108 @@
+<%- include('../partials/header', { title: 'Authority Portal' }) %>
+
+<main class="container">
+
+  <div class="page-header">
+    <div>
+      <h1>Authority Portal</h1>
+      <p class="sub mono"><%= user.name %></p>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="num"><%= stats.total %></div>
+      <div class="lbl">Assigned</div>
+    </div>
+    <div class="stat-card">
+      <div class="num" style="color:var(--blue)"><%= stats.open %></div>
+      <div class="lbl">Open</div>
+    </div>
+    <div class="stat-card">
+      <div class="num amber"><%= stats.inProgress %></div>
+      <div class="lbl">In progress</div>
+    </div>
+    <div class="stat-card">
+      <div class="num green"><%= stats.resolved %></div>
+      <div class="lbl">Resolved</div>
+    </div>
+    <div class="stat-card">
+      <div class="num red"><%= stats.breached %></div>
+      <div class="lbl">SLA breached</div>
+    </div>
+  </div>
+
+  <% if (tickets.length === 0) { %>
+    <p class="empty-state">No tickets assigned. New complaints in your category will appear here automatically.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Complaint</th>
+            <th>Status</th>
+            <th>SLA</th>
+            <th>Votes</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody class="stagger">
+          <% tickets.forEach(t => { %>
+            <tr>
+              <td style="max-width:280px">
+                <a href="/tickets/<%= t._id %>" class="fw-6 t-sm" style="color:var(--text)">
+                  <%= t.title.length > 60 ? t.title.slice(0,60)+'…' : t.title %>
+                </a>
+                <% if (t.escalationLevel && t.escalationLevel !== 'none') { %>
+                  <br/><span class="badge badge-<%= t.escalationLevel %>" style="margin-top:4px"><%= t.escalationLevel %></span>
+                <% } %>
+              </td>
+              <td><span class="badge badge-<%= t.status %>"><%= t.status.replace('_',' ') %></span></td>
+              <td>
+                <% if (t.slaBreached) { %>
+                  <span class="sla-breached-txt t-xs mono">Breached</span>
+                <% } else if (t.slaRemaining) { %>
+                  <span class="sla-ok t-xs mono"><%= t.slaRemaining %></span>
+                <% } else { %>
+                  <span class="t-dim">—</span>
+                <% } %>
+              </td>
+              <td class="fw-5 mono"><%= t.upvoteCount %></td>
+              <td>
+                <div class="flex gap-1 flex-wrap">
+                  <% if (t.status === 'open') { %>
+                    <form action="/authority/tickets/<%= t._id %>/progress" method="POST" style="display:inline">
+                      <button type="submit" class="btn btn-ghost btn-sm">In progress</button>
+                    </form>
+                  <% } %>
+                  <% if (t.status !== 'resolved' && t.status !== 'closed') { %>
+                    <button class="btn btn-success btn-sm"
+                      onclick="this.style.display='none';document.getElementById('rf-<%= t._id %>').style.display='block'">
+                      Resolve
+                    </button>
+                    <div id="rf-<%= t._id %>" style="display:none;width:100%;margin-top:8px">
+                      <form action="/authority/tickets/<%= t._id %>/resolve" method="POST" enctype="multipart/form-data">
+                        <div class="form-group">
+                          <textarea name="resolutionNote"
+                            placeholder="How was this issue resolved?"
+                            required style="min-height:56px;font-size:12px;margin-bottom:6px"></textarea>
+                        </div>
+                        <div class="form-group">
+                          <input type="file" name="resolutionProof" accept="image/jpeg,image/png" style="font-size:11px" />
+                        </div>
+                        <button type="submit" class="btn btn-success btn-sm">Submit resolution</button>
+                      </form>
+                    </div>
+                  <% } %>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+
+</main>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,56 @@
+<%- include('../partials/header', { title: 'Register', noLayout: true }) %>
+
+
+<div class="auth-page">
+  <div class="auth-card">
+
+    <div class="auth-logo">
+      <span style="width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block"></span>
+      <span class="auth-logo-name">Resolve</span>
+    </div>
+
+    <h1>Create account</h1>
+    <p class="sub">Join your campus accountability platform</p>
+
+    <form action="/auth/register" method="POST">
+      <div class="form-group">
+        <label for="name">Full name</label>
+        <input type="text" id="name" name="name"
+          placeholder="Navdeesh Singh" required autofocus autocomplete="name" />
+      </div>
+
+      <div class="form-group">
+        <label for="email">College email</label>
+        <input type="email" id="email" name="email"
+          placeholder="you@college.edu" required autocomplete="email" />
+      </div>
+
+      <div class="form-group">
+        <label for="collegeId">College ID</label>
+        <input type="text" id="collegeId" name="collegeId"
+          placeholder="2024CSE0001" required autocomplete="off" />
+        <p class="hint">Your roll number or staff ID</p>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password"
+          placeholder="Min 8 characters" required minlength="8" autocomplete="new-password" />
+      </div>
+
+      <button type="submit" class="btn btn-primary w-full" style="margin-top:16px">
+        Create account
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+        </svg>
+      </button>
+    </form>
+
+    <p class="auth-foot" style="margin-top:16px">
+      Already have an account? <a href="/auth/login">Sign in</a>
+    </p>
+
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

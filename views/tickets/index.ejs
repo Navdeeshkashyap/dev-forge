@@ -1,0 +1,91 @@
+<%- include('../partials/header', { title: 'Complaints' }) %>
+
+<%
+const CAT_COLOR = {
+  Hostel:'#818cf8', Mess:'#f59e0b', WiFi:'#22d3ee',
+  Academics:'#4ade80', Transport:'#f97316', Safety:'#ef4444', Other:'#555555'
+};
+%>
+
+<main class="container">
+
+  <div class="page-header">
+    <h1>Complaints</h1>
+    <% if (user && user.role === 'student') { %>
+      <a href="/tickets/create" class="btn btn-primary btn-sm">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        New
+      </a>
+    <% } %>
+  </div>
+
+  <form class="filter-bar" method="GET" action="/tickets">
+    <div class="filter-tabs">
+      <a href="/tickets" class="filter-tab <%= !query.status ? 'active' : '' %>">All</a>
+      <a href="/tickets?status=open<%= query.category ? '&category='+query.category : '' %>" class="filter-tab <%= query.status === 'open' ? 'active' : '' %>">Open</a>
+      <a href="/tickets?status=in_progress<%= query.category ? '&category='+query.category : '' %>" class="filter-tab <%= query.status === 'in_progress' ? 'active' : '' %>">In Progress</a>
+      <a href="/tickets?status=resolved<%= query.category ? '&category='+query.category : '' %>" class="filter-tab <%= query.status === 'resolved' ? 'active' : '' %>">Resolved</a>
+    </div>
+
+    <select name="category" onchange="this.form.submit()">
+      <option value="">All categories</option>
+      <% CATEGORIES.forEach(c => { %>
+        <option value="<%= c %>" <%= query.category === c ? 'selected' : '' %>><%= c %></option>
+      <% }) %>
+    </select>
+
+    <select name="sort" onchange="this.form.submit()">
+      <option value="new"   <%= query.sort !== 'votes' ? 'selected' : '' %>>Newest</option>
+      <option value="votes" <%= query.sort === 'votes' ? 'selected' : '' %>>Most votes</option>
+    </select>
+
+    <% if (query.status) { %><input type="hidden" name="status" value="<%= query.status %>" /><% } %>
+
+    <% if (query.category || query.status) { %>
+      <a href="/tickets" class="btn btn-ghost btn-sm">Clear</a>
+    <% } %>
+  </form>
+
+  <% if (tickets.length === 0) { %>
+    <p class="empty-state">
+      No complaints match these filters.
+      <% if (user && user.role === 'student') { %>
+        <a href="/tickets/create">File one →</a>
+      <% } %>
+    </p>
+  <% } else { %>
+    <div class="issue-list stagger">
+      <% tickets.forEach(ticket => { %>
+        <a href="/tickets/<%= ticket._id %>" class="issue-row <%= ticket.slaBreached ? 'sla-breach' : '' %>">
+
+          <span class="issue-votes"><%= ticket.upvoteCount %></span>
+
+          <span class="cat-dot" style="background:<%= CAT_COLOR[ticket.category] || '#555' %>"></span>
+
+          <span class="issue-title"><%= ticket.title %></span>
+
+          <div class="issue-chips">
+            <span class="badge badge-<%= ticket.status %>"><%= ticket.status.replace('_',' ') %></span>
+            <% if (ticket.escalationLevel && ticket.escalationLevel !== 'none') { %>
+              <span class="badge badge-<%= ticket.escalationLevel %>"><%= ticket.escalationLevel %></span>
+            <% } %>
+          </div>
+
+          <span class="issue-assigned">
+            <%= ticket.assignedTo ? ticket.assignedTo.name.split(' ')[0] : '—' %>
+          </span>
+
+          <span class="issue-date">
+            <%= new Date(ticket.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) %>
+          </span>
+
+        </a>
+      <% }) %>
+    </div>
+  <% } %>
+
+</main>
+
+<%- include('../partials/footer') %>

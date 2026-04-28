@@ -1,0 +1,12 @@
+<%- include('partials/header', { title: 'Error ' + statusCode }) %>
+
+<div class="error-page">
+  <div class="error-num"><%= statusCode %></div>
+  <p><%= message %></p>
+  <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+    <a href="/" class="btn btn-ghost">Back to home</a>
+    <a href="/tickets" class="btn btn-outline">View complaints</a>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

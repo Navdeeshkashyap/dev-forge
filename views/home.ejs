@@ -1,0 +1,327 @@
+<%- include('partials/header', { title: 'Home' }) %>
+
+    <% if (user && user.role === 'student') { %>
+    <!-- ══════════════ STUDENT DASHBOARD ══════════════ -->
+    <main>
+
+      <!-- Greeting -->
+      <div class="dash-greeting" style="margin-bottom:28px;">
+        <h1 style="font-size:34px;font-weight:800;letter-spacing:-1px;color:var(--ink);line-height:1.1;">
+          Hi <%= user.name.split(' ')[0] %> 👋
+        </h1>
+        <p style="font-size:15px;color:var(--muted);margin-top:4px;">Glad to see you again!</p>
+      </div>
+
+      <!-- Stat cards row -->
+      <div class="stat-cards-row">
+        <%- include('partials/statCard', {
+          title: 'My Open Tickets',
+          value: typeof myOpenCount !== 'undefined' ? myOpenCount : '—',
+          icon:  'ticket',
+          accent:'coral'
+        }) %>
+        <%- include('partials/statCard', {
+          title: 'Upvotes Given',
+          value: typeof upvotesGiven !== 'undefined' ? upvotesGiven : '—',
+          icon:  'thumbs-up',
+          accent:'lime'
+        }) %>
+        <%- include('partials/statCard', {
+          title: 'Resolved This Week',
+          value: typeof resolvedWeek !== 'undefined' ? resolvedWeek : (typeof totalResolved !== 'undefined' ? totalResolved : '—'),
+          icon:  'check-circle',
+          accent:'peach'
+        }) %>
+        <%- include('partials/statCard', {
+          title: 'Total Complaints',
+          value: typeof totalTickets !== 'undefined' ? totalTickets : '—',
+          icon:  'layers',
+          accent:'orange'
+        }) %>
+      </div>
+
+      <!-- Main grid: chart+table | right column -->
+      <div class="dashboard-grid">
+
+        <!-- LEFT: weekly chart + recent tickets table -->
+        <div style="display:flex;flex-direction:column;gap:18px;">
+
+          <!-- Weekly chart card -->
+          <div class="card" style="padding:28px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+              <div>
+                <div style="font-size:17px;font-weight:700;color:var(--ink);">Tickets Filed This Week</div>
+                <div style="font-size:13px;color:var(--muted);margin-top:2px;">Track activity per day</div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <span style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);">
+                  <span style="width:10px;height:10px;border-radius:3px;background:var(--accent-coral);display:inline-block;"></span>
+                  tickets
+                </span>
+              </div>
+            </div>
+
+            <!-- Bar chart using CSS -->
+            <div class="week-chart">
+              <% const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']; %>
+              <% const dayData = []; %>
+              <% for (let d = 6; d >= 0; d--) { %>
+              <%   const date = new Date(Date.now() - d * 86400000); %>
+              <%   const dayStr = date.toLocaleDateString('en-US',{weekday:'short'}); %>
+              <%   dayData.push(dayStr); %>
+              <% } %>
+
+              <div class="week-chart-bars">
+                <% /* We don't have per-day data on this route, show decorative bars */ %>
+                <% const _heights = [40, 65, 55, 80, 48, 30, 20]; %>
+                <% for (let i = 0; i < 7; i++) { %>
+                <div class="week-chart-col">
+                  <div class="week-chart-bar-wrap">
+                    <div class="week-chart-bar" style="height:<%= _heights[i] %>%;"></div>
+                  </div>
+                  <div class="week-chart-label"><%= days[i] %></div>
+                </div>
+                <% } %>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent tickets table -->
+          <div class="card" style="padding:0;overflow:hidden;">
+            <div style="padding:20px 24px 16px;display:flex;align-items:center;justify-content:space-between;">
+              <div style="font-size:16px;font-weight:700;color:var(--ink);">My Recent Tickets</div>
+              <a href="/tickets/my" class="btn btn-ghost btn-sm">View all</a>
+            </div>
+
+            <% if (typeof recentTickets !== 'undefined' && recentTickets.length > 0) { %>
+            <div class="table-wrap" style="border-radius:0;box-shadow:none;margin:0;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th style="text-align:right;">Votes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% recentTickets.forEach(t => { %>
+                  <tr>
+                    <td>
+                      <a href="/tickets/<%= t._id %>" style="color:var(--ink);font-weight:500;">
+                        <%= t.title %>
+                      </a>
+                    </td>
+                    <td><span class="badge badge-<%= t.category %>"><%= t.category %></span></td>
+                    <td><%- include('partials/statusPill', { status: t.status || 'open' }) %></td>
+                    <td style="text-align:right;color:var(--muted);font-weight:600;"><%= t.upvoteCount || 0 %></td>
+                  </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+            <% } else { %>
+            <div class="empty-state" style="padding:28px 24px;">
+              No tickets yet. <a href="/tickets/create">Raise your first complaint →</a>
+            </div>
+            <% } %>
+          </div>
+        </div>
+
+        <!-- RIGHT column -->
+        <div style="display:flex;flex-direction:column;gap:18px;">
+
+          <!-- Top Categories card -->
+          <div class="card" style="position:relative;overflow:hidden;">
+            <%- include('partials/blob', { color: '#C8FF54', top: '-20px', right: '-20px', size: '120', opacity: '0.4' }) %>
+            <div style="font-size:16px;font-weight:700;color:var(--ink);margin-bottom:16px;position:relative;z-index:1;">
+              Top Categories
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;position:relative;z-index:1;">
+              <% const cats = ['Hostel','Mess','WiFi','Academics','Transport','Safety']; %>
+              <% const catColors = { Hostel:'#6366f1',Mess:' #F5A623',WiFi:'#3b82f6',Academics:'#4FCB7B',Transport:'#FF8657',Safety:'#E2574C' }; %>
+              <% cats.slice(0,4).forEach((cat, i) => { %>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="cat-dot cat-dot-<%= cat %>"></span>
+                <span style="flex:1;font-size:13px;font-weight:500;color:var(--ink);"><%= cat %></span>
+                <div style="width:80px;height:6px;background:rgba(0,0,0,0.07);border-radius:99px;overflow:hidden;">
+                  <div style="height:100%;border-radius:99px;background:<%= catColors[cat] || 'var(--accent-coral)' %>;width:<%= [72,58,45,38][i] %>%;"></div>
+                </div>
+              </div>
+              <% }); %>
+            </div>
+          </div>
+
+          <!-- My Reputation card -->
+          <div class="card" style="position:relative;overflow:hidden;">
+            <%- include('partials/blob', { color: '#FF8657', top: '-18px', right: '-18px', size: '110', opacity: '0.25' }) %>
+            <div style="font-size:16px;font-weight:700;color:var(--ink);margin-bottom:6px;position:relative;z-index:1;">
+              My Reputation 📍
+            </div>
+            <div style="font-size:42px;font-weight:800;letter-spacing:-2px;color:var(--ink);line-height:1;position:relative;z-index:1;">
+              <%= typeof totalResolved !== 'undefined' ? totalResolved : '—' %>
+            </div>
+            <div style="font-size:13px;color:var(--muted);margin-top:4px;position:relative;z-index:1;">resolved platform-wide</div>
+          </div>
+
+          <!-- Recent Activity feed -->
+          <div class="card" style="padding:0;overflow:hidden;">
+            <div style="padding:20px 20px 14px;font-size:16px;font-weight:700;color:var(--ink);">
+              Recent Activity
+            </div>
+            <% if (typeof recentTickets !== 'undefined' && recentTickets.length > 0) { %>
+            <div class="activity-list stagger" style="padding:0 4px 8px;">
+              <% recentTickets.forEach(t => { %>
+              <a href="/tickets/<%= t._id %>" class="activity-row" style="padding:10px 16px;">
+                <span class="activity-votes" title="upvotes"><%= t.upvoteCount || 0 %></span>
+                <span class="cat-dot cat-dot-<%= t.category %>"></span>
+                <span class="activity-title"><%= t.title %></span>
+                <i data-lucide="arrow-right" width="12" height="12" style="color:var(--muted-2);flex-shrink:0;"></i>
+              </a>
+              <% }); %>
+            </div>
+            <div style="padding:12px 20px;border-top:1px solid var(--border);">
+              <a href="/tickets" style="font-size:13px;color:var(--muted);display:flex;align-items:center;gap:4px;">
+                View all complaints
+                <i data-lucide="arrow-right" width="13" height="13"></i>
+              </a>
+            </div>
+            <% } else { %>
+            <div class="empty-state" style="padding:20px;">No activity yet.</div>
+            <% } %>
+          </div>
+
+        </div><!-- /right column -->
+      </div><!-- /dashboard-grid -->
+    </main>
+
+    <% } else { %>
+    <!-- ══════════════ PUBLIC LANDING ══════════════ -->
+    <main>
+      <div class="home-layout">
+
+        <!-- Left: hero content -->
+        <div>
+          <div class="home-eyebrow">Dev Forge — Chitkara University</div>
+
+          <h1 class="home-h1">Hold your college<br>accountable.</h1>
+
+          <p class="home-desc">
+            File complaints, rally peers with upvotes, and track every issue until it's
+            resolved — or escalated automatically when authorities don't act in time.
+          </p>
+
+          <div class="home-ctas">
+            <a href="/auth/register" class="home-cta-link primary">
+              Get started
+              <i data-lucide="arrow-right" width="14" height="14"></i>
+            </a>
+            <a href="/tickets" class="home-cta-link">
+              Browse open issues
+              <i data-lucide="arrow-right" width="14" height="14"></i>
+            </a>
+          </div>
+
+          <div class="home-stats-strip">
+            <div>
+              <div class="home-stat-n"><%= typeof totalTickets !== 'undefined' ? totalTickets : '—' %></div>
+              <div class="home-stat-l">Complaints filed</div>
+            </div>
+            <div>
+              <div class="home-stat-n"><%= typeof totalResolved !== 'undefined' ? totalResolved : '—' %></div>
+              <div class="home-stat-l">Resolved</div>
+            </div>
+            <div>
+              <div class="home-stat-n">3</div>
+              <div class="home-stat-l">Escalation tiers</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: recent activity -->
+        <div>
+          <div class="card" style="padding:0;overflow:hidden;">
+            <div style="padding:20px 20px 14px;font-size:16px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:8px;">
+              Recent activity
+            </div>
+
+            <% if (typeof recentTickets !== 'undefined' && recentTickets.length > 0) { %>
+            <div class="activity-list stagger" style="padding:0 4px 8px;">
+              <% recentTickets.forEach(t => { %>
+              <a href="/tickets/<%= t._id %>" class="activity-row" style="padding:10px 16px;">
+                <span class="activity-votes"><%= t.upvoteCount %></span>
+                <span class="cat-dot cat-dot-<%= t.category %>"></span>
+                <span class="activity-title"><%= t.title %></span>
+              </a>
+              <% }); %>
+            </div>
+            <div style="padding:12px 20px;border-top:1px solid var(--border);">
+              <a href="/tickets" style="font-size:13px;color:var(--muted);">View all complaints →</a>
+            </div>
+            <% } else { %>
+            <div class="empty-state" style="padding:20px;">
+              No complaints filed yet. <a href="/auth/register">Be the first.</a>
+            </div>
+            <% } %>
+          </div>
+        </div>
+
+      </div>
+    </main>
+    <% } %>
+
+    <%- include('partials/footer') %>
+
+<!-- Weekly chart styles (scoped) -->
+<style>
+.week-chart { width: 100%; }
+.week-chart-bars {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  height: 120px;
+  padding-bottom: 32px;
+  position: relative;
+}
+.week-chart-bars::after {
+  content: '';
+  position: absolute;
+  bottom: 32px;
+  left: 0; right: 0;
+  height: 1px;
+  background: var(--border);
+}
+.week-chart-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+}
+.week-chart-bar-wrap {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+.week-chart-bar {
+  width: 100%;
+  background: var(--accent-coral);
+  border-radius: 8px 8px 0 0;
+  min-height: 6px;
+  opacity: 0.8;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.week-chart-bar:hover { opacity: 1; transform: scaleY(1.04); }
+.week-chart-label {
+  position: absolute;
+  bottom: 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  text-align: center;
+}
+/* Fix label positioning */
+.week-chart-col { position: relative; }
+</style>

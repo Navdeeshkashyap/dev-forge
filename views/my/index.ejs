@@ -1,0 +1,101 @@
+<%- include('../partials/header', { title: 'My Activity' }) %>
+
+<main class="container">
+
+  <div class="page-header">
+    <h1>My activity</h1>
+    <a href="/tickets/create" class="btn btn-primary btn-sm">+ New complaint</a>
+  </div>
+
+  <!-- My complaints -->
+  <div class="mb-4">
+    <div class="flex items-c justify-b mb-2">
+      <h2 style="font-size:13px;font-weight:500;color:var(--text-2);text-transform:uppercase;letter-spacing:0.4px">
+        My complaints
+        <span class="mono t-dim" style="font-size:11px;margin-left:6px;text-transform:none;letter-spacing:0"><%= myTickets.length %></span>
+      </h2>
+    </div>
+
+    <% if (myTickets.length === 0) { %>
+      <p class="empty-state">
+        You haven't filed any complaints yet. <a href="/tickets/create">File one now →</a>
+      </p>
+    <% } else { %>
+      <div class="issue-list stagger">
+        <% myTickets.forEach(ticket => { %>
+          <a href="/tickets/<%= ticket._id %>" class="issue-row <%= ticket.slaBreached ? 'sla-breach' : '' %>">
+
+            <span class="issue-votes"><%= ticket.upvoteCount %></span>
+
+            <span class="cat-dot" style="background:
+              <%= {Hostel:'#818cf8',Mess:'#f59e0b',WiFi:'#22d3ee',Academics:'#4ade80',Transport:'#f97316',Safety:'#ef4444',Other:'#555555'}[ticket.category] || '#555' %>
+            "></span>
+
+            <span class="issue-title"><%= ticket.title %></span>
+
+            <div class="issue-chips">
+              <span class="badge badge-<%= ticket.status %>"><%= ticket.status.replace('_',' ') %></span>
+              <% if (ticket.escalationLevel && ticket.escalationLevel !== 'none') { %>
+                <span class="badge badge-<%= ticket.escalationLevel %>"><%= ticket.escalationLevel %></span>
+              <% } %>
+            </div>
+
+            <span class="issue-assigned">
+              <%= ticket.assignedTo ? ticket.assignedTo.name.split(' ')[0] : '—' %>
+            </span>
+
+            <span class="issue-date">
+              <%= new Date(ticket.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) %>
+            </span>
+
+          </a>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Complaints I've upvoted -->
+  <div>
+    <div class="flex items-c justify-b mb-2">
+      <h2 style="font-size:13px;font-weight:500;color:var(--text-2);text-transform:uppercase;letter-spacing:0.4px">
+        Complaints I've upvoted
+        <span class="mono t-dim" style="font-size:11px;margin-left:6px;text-transform:none;letter-spacing:0"><%= myVotes.length %></span>
+      </h2>
+    </div>
+
+    <% if (myVotes.length === 0) { %>
+      <p class="empty-state">
+        You haven't upvoted any complaints. <a href="/tickets">Browse complaints →</a>
+      </p>
+    <% } else { %>
+      <div class="issue-list stagger">
+        <% myVotes.forEach(vote => { %>
+          <% if (vote.ticket) { %>
+            <a href="/tickets/<%= vote.ticket._id %>" class="issue-row">
+
+              <span class="issue-votes"><%= vote.ticket.upvoteCount %></span>
+
+              <span class="cat-dot" style="background:
+                <%= {Hostel:'#818cf8',Mess:'#f59e0b',WiFi:'#22d3ee',Academics:'#4ade80',Transport:'#f97316',Safety:'#ef4444',Other:'#555555'}[vote.ticket.category] || '#555' %>
+              "></span>
+
+              <span class="issue-title"><%= vote.ticket.title %></span>
+
+              <div class="issue-chips">
+                <span class="badge badge-<%= vote.ticket.status %>"><%= vote.ticket.status.replace('_',' ') %></span>
+              </div>
+
+              <span class="issue-assigned">
+                <%= vote.ticket.assignedTo ? vote.ticket.assignedTo.name.split(' ')[0] : '—' %>
+              </span>
+
+            </a>
+          <% } %>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+
+</main>
+
+<%- include('../partials/footer') %>

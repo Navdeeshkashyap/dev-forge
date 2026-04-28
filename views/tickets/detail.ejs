@@ -1,0 +1,344 @@
+<%- include('../partials/header', { title: title }) %>
+
+<main class="container">
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb">
+    <a href="/tickets">Complaints</a>
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="opacity:.3">
+      <polyline points="9 18 15 12 9 6"/>
+    </svg>
+    <span class="truncate" style="max-width:320px;display:inline-block;vertical-align:bottom"><%= ticket.title %></span>
+  </div>
+
+  <!-- Badges + title -->
+  <div class="flex gap-1 flex-wrap mb-2">
+    <span class="badge badge-<%= ticket.category %>"><%= ticket.category %></span>
+    <span class="badge badge-<%= ticket.status %>"><%= ticket.status.replace('_',' ') %></span>
+    <% if (ticket.escalationLevel && ticket.escalationLevel !== 'none') { %>
+      <span class="badge badge-<%= ticket.escalationLevel %>">
+        <%= ticket.escalationLevel === 'grievance' ? 'Grievance committee' :
+            ticket.escalationLevel === 'dean'      ? 'Dean level' : 'Trending' %>
+      </span>
+    <% } %>
+    <% if (slaBreached) { %>
+      <span class="badge" style="background:var(--red-bg);color:#fca5a5;border-color:rgba(239,68,68,.25)">SLA breached</span>
+    <% } %>
+  </div>
+
+  <h1 class="ticket-detail-title"><%= ticket.title %></h1>
+
+  <div class="detail-meta" style="display: flex; justify-content: space-between; align-items: center;">
+    <div>
+      <span><% if (ticket.isAnonymous) { %>Anonymous<% } else { %><%= ticket.createdBy?.name || '—' %><% } %></span>
+      <span><%= new Date(ticket.createdAt).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}) %></span>
+      <% if (ticket.assignedTo) { %><span>→ <%= ticket.assignedTo.name %></span><% } %>
+    </div>
+    <% if (user && ticket.createdBy && user._id.toString() === ticket.createdBy._id.toString()) { %>
+      <button id="delete-ticket-btn" class="btn btn-ghost btn-sm" style="color:var(--red);border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.05);">Delete</button>
+    <% } %>
+  </div>
+
+  <div class="two-col">
+
+    <!-- ── Main column ─────────────────────────────────── -->
+    <div>
+
+      <% if (ticket.status === 'resolved' && ticket.resolutionNote) { %>
+        <div class="resolution-box mb-3">
+          <h4>Resolved</h4>
+          <p class="t-sm" style="color:var(--text-2);line-height:1.7"><%= ticket.resolutionNote %></p>
+          <% if (ticket.resolutionProof) { %>
+            <a href="<%= ticket.resolutionProof %>" target="_blank" class="btn btn-ghost btn-sm mt-2">View proof</a>
+          <% } %>
+        </div>
+      <% } %>
+
+      <!-- Description -->
+      <div class="panel mb-3">
+        <p class="section-head">Description</p>
+        <p style="color:var(--text-2);line-height:1.8;font-size:13px"><%= ticket.description %></p>
+      </div>
+
+      <!-- Evidence -->
+      <% if (ticket.attachments && ticket.attachments.length > 0) { %>
+        <div class="panel mb-3">
+          <p class="section-head">Evidence</p>
+          <div class="attachment-grid">
+            <% ticket.attachments.forEach(url => { %>
+              <a href="<%= url %>" target="_blank">
+                <img src="<%= url %>" class="attachment-img" alt="Evidence" />
+              </a>
+            <% }) %>
+          </div>
+        </div>
+      <% } %>
+
+      <!-- Comments -->
+      <div class="panel">
+        <p class="section-head">Comments (<%= comments.length %>)</p>
+
+        <% if (comments.length === 0) { %>
+          <p class="t-sm t-dim">No comments yet.</p>
+        <% } %>
+
+        <% comments.forEach(c => { %>
+          <div class="comment-item <%= c.isDispute ? 'is-dispute' : '' %>">
+            <div class="comment-header">
+              <span class="comment-author"><%= c.author?.name || 'Unknown' %></span>
+              <span class="nav-role-chip <%= c.author?.role %>"><%= c.author?.role %></span>
+              <% if (c.isDispute) { %><span class="badge badge-disputed">Dispute</span><% } %>
+              <span style="margin-left:auto">
+                <%= new Date(c.createdAt).toLocaleString('en-IN',{dateStyle:'short',timeStyle:'short'}) %>
+              </span>
+            </div>
+            <p class="comment-body"><%= c.body %></p>
+          </div>
+        <% }) %>
+
+        <% if (user) { %>
+          <div class="comment-form">
+            <form action="/comments/<%= ticket._id %>" method="POST">
+              <div class="form-group">
+                <label for="comment-body">Add a comment</label>
+                <textarea id="comment-body" name="body"
+                  placeholder="Share your experience, ask for an update, or add context…"
+                  required maxlength="1000"></textarea>
+              </div>
+              <% if (ticket.status === 'resolved' && user.role === 'student') { %>
+                <div class="form-group">
+                  <div class="checkbox-row">
+                    <input type="checkbox" id="isDispute" name="isDispute" />
+                    <label for="isDispute">Dispute this resolution — the issue has not actually been fixed</label>
+                  </div>
+                </div>
+              <% } %>
+              <button type="submit" class="btn btn-primary btn-sm">Post comment</button>
+            </form>
+          </div>
+        <% } else { %>
+          <p class="t-sm t-dim mt-2"><a href="/auth/login">Sign in</a> to leave a comment.</p>
+        <% } %>
+      </div>
+
+      <!-- Internal notes (authority/admin only) -->
+      <% if (user && (user.role === 'authority' || user.role === 'admin')) { %>
+        <div class="panel mt-3" id="internal-notes" style="border-left: 3px solid var(--amber)">
+          <p class="section-head" style="color:var(--amber)">Internal notes <span style="font-weight:400;color:var(--text-3)">(not visible to citizens)</span></p>
+
+          <% if (ticket.internalNotes && ticket.internalNotes.length > 0) { %>
+            <% ticket.internalNotes.forEach(note => { %>
+              <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+                <div style="font-size:11px;color:var(--text-3);font-family:'JetBrains Mono',monospace;margin-bottom:4px">
+                  Internal note &middot; <%= new Date(note.createdAt).toLocaleString('en-IN',{dateStyle:'short',timeStyle:'short'}) %>
+                </div>
+                <p style="font-size:13px;color:var(--text-2)"><%= note.body %></p>
+              </div>
+            <% }) %>
+          <% } else { %>
+            <p style="font-size:12px;color:var(--text-3);margin-bottom:12px">No internal notes yet.</p>
+          <% } %>
+
+          <form action="/tickets/<%= ticket._id %>/note" method="POST" style="margin-top:10px">
+            <textarea name="body" placeholder="Add an internal note visible only to officers and admins..." required
+              style="width:100%;background:var(--bg-2);border:1px solid var(--border);border-radius:var(--r2);padding:8px 10px;color:var(--text);font-size:12px;font-family:'Inter',sans-serif;resize:vertical;min-height:64px;outline:none"></textarea>
+            <button type="submit" class="btn btn-ghost btn-sm" style="margin-top:6px;border-color:var(--amber);color:var(--amber)">Add internal note</button>
+          </form>
+        </div>
+      <% } %>
+
+    </div>
+
+    <!-- ── Sidebar ─────────────────────────────────────── -->
+    <div>
+
+      <!-- Vote -->
+      <div class="mb-3">
+        <% if (user && user.role === 'student') { %>
+          <button id="vote-btn"
+            class="vote-button <%= hasVoted ? 'active' : '' %>"
+            data-id="<%= ticket._id %>">
+            <span class="big" id="vote-count"><%= ticket.upvoteCount %></span>
+            <span class="small"><%= hasVoted ? 'Voted' : '▲ Upvote' %></span>
+          </button>
+          <p class="t-xs t-dim mt-2">Others facing the same issue? Upvote to escalate faster.</p>
+        <% } else { %>
+          <div class="vote-button" style="cursor:default">
+            <span class="big"><%= ticket.upvoteCount %></span>
+            <span class="small">upvotes</span>
+          </div>
+          <% if (!user) { %>
+            <p class="t-xs t-dim mt-2"><a href="/auth/login">Sign in</a> to upvote</p>
+          <% } %>
+        <% } %>
+      </div>
+
+      <!-- Timeline -->
+      <div class="panel mb-3">
+        <p class="section-head">Progress</p>
+        <%- include('../partials/timeline', { t: ticket }) %>
+      </div>
+
+      <!-- Details -->
+      <div class="panel mb-3">
+        <p class="section-head">Details</p>
+        <div class="info-row">
+          <span class="info-key">Status</span>
+          <span class="info-val"><span class="badge badge-<%= ticket.status %>"><%= ticket.status.replace('_',' ') %></span></span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Category</span>
+          <span class="info-val"><span class="badge badge-<%= ticket.category %>"><%= ticket.category %></span></span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Assigned to</span>
+          <span class="info-val"><%= ticket.assignedTo?.name || 'Unassigned' %></span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">SLA</span>
+          <span class="info-val">
+            <% if (slaBreached) { %><span class="sla-breached-txt">Breached</span>
+            <% } else if (slaRemaining) { %><span class="sla-ok"><%= slaRemaining %></span>
+            <% } else { %><span class="t-dim">—</span><% } %>
+          </span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Escalation</span>
+          <span class="info-val mono t-xs">
+            <%= ticket.escalationLevel === 'none' ? '—' : ticket.escalationLevel %>
+          </span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Filed</span>
+          <span class="info-val mono t-xs">
+            <%= new Date(ticket.createdAt).toLocaleDateString('en-IN') %>
+          </span>
+        </div>
+        <% if (ticket.wardName) { %>
+          <div class="info-row"><span class="info-key">Ward/Zone</span><span class="info-val"><%= ticket.wardName %></span></div>
+        <% } %>
+        <div class="info-row">
+          <span class="info-key">Priority</span>
+          <span class="info-val">
+            <span class="badge" style="background:<%=
+              ticket.priorityLevel==='critical' ? 'rgba(239,68,68,.1)' :
+              ticket.priorityLevel==='high'     ? 'rgba(245,158,11,.1)' :
+              ticket.priorityLevel==='medium'   ? 'rgba(59,130,246,.1)' : 'rgba(85,85,85,.1)'
+            %>;color:<%=
+              ticket.priorityLevel==='critical' ? 'var(--red)' :
+              ticket.priorityLevel==='high'     ? 'var(--amber)' :
+              ticket.priorityLevel==='medium'   ? 'var(--blue)' : 'var(--text-3)'
+            %>"><%= ticket.priorityLevel || 'medium' %></span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Escalation ladder -->
+      <div class="panel mb-3">
+        <p class="section-head">Escalation ladder</p>
+        <div class="ladder-row">
+          <span class="ladder-num">10 votes</span>
+          <span class="badge badge-trending">Trending</span>
+        </div>
+        <div class="ladder-row">
+          <span class="ladder-num">25 votes</span>
+          <span class="badge badge-dean">Dean level</span>
+        </div>
+        <div class="ladder-row">
+          <span class="ladder-num">50 votes</span>
+          <span class="badge badge-grievance">Grievance</span>
+        </div>
+      </div>
+
+      <!-- SLA countdown timer -->
+      <% if (ticket.slaDeadline && ticket.status === 'open') { %>
+        <div class="panel mt-2">
+          <p class="section-head">SLA deadline</p>
+          <div id="sla-timer" style="font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:600;color:var(--amber);line-height:1;margin-bottom:4px">--:--:--</div>
+          <p class="t-xs t-dim">remaining before automatic escalation</p>
+        </div>
+        <script>
+          (function() {
+            const deadline = new Date('<%= ticket.slaDeadline %>');
+            function update() {
+              const diff = deadline - Date.now();
+              const el = document.getElementById('sla-timer');
+              if (!el) return;
+              if (diff <= 0) { el.style.color = 'var(--red)'; el.textContent = 'BREACHED'; return; }
+              const h = Math.floor(diff / 3600000);
+              const m = Math.floor((diff % 3600000) / 60000);
+              const s = Math.floor((diff % 60000) / 1000);
+              el.style.color = diff < 3600000 ? 'var(--red)' : diff < 86400000 ? 'var(--amber)' : 'var(--green-l)';
+              el.textContent = String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+            }
+            update(); setInterval(update, 1000);
+          })();
+        </script>
+      <% } %>
+
+    </div>
+  </div>
+</main>
+
+<script>
+const ticketId = '<%= ticket._id %>';
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof socket !== 'undefined') {
+    socket.emit('ticket:join', ticketId);
+
+    socket.on('vote:update', (d) => {
+      if (d.ticketId !== ticketId) return;
+      document.getElementById('vote-count').textContent = d.upvoteCount;
+    });
+
+    socket.on('ticket:statusChange', (d) => {
+      if (d.ticketId !== ticketId) return;
+      if (typeof showToast === 'function') showToast('Status updated to: ' + d.status.replace('_', ' '));
+    });
+
+    socket.on('comment:new', (d) => {
+      if (d.ticketId !== ticketId) return;
+      if (typeof showToast === 'function') showToast('New comment — refresh to see it');
+    });
+  }
+
+  const btn = document.getElementById('vote-btn');
+  if (btn) {
+    btn.addEventListener('click', async () => {
+      try {
+        const r = await fetch(`/votes/${ticketId}`, { method: 'POST' });
+        const d = await r.json();
+        document.getElementById('vote-count').textContent = d.upvoteCount;
+        btn.classList.toggle('active', d.voted);
+        btn.querySelector('.small').textContent = d.voted ? 'Voted' : '▲ Upvote';
+      } catch {
+        if (typeof showToast === 'function') showToast('Vote failed — try again');
+      }
+    });
+  }
+
+  const deleteBtn = document.getElementById('delete-ticket-btn');
+  if (deleteBtn) {
+    deleteBtn.addEventListener('click', async () => {
+      if (confirm('Are you sure you want to delete this complaint? This action cannot be undone.')) {
+        try {
+          const r = await fetch(`/tickets/${ticketId}`, { method: 'DELETE' });
+          if (r.ok) {
+            window.location.href = '/tickets';
+          } else {
+            const data = await r.json();
+            if (typeof showToast === 'function') showToast(data.error || 'Failed to delete complaint');
+            else alert(data.error || 'Failed to delete complaint');
+          }
+        } catch (err) {
+          if (typeof showToast === 'function') showToast('Failed to delete complaint');
+          else alert('Failed to delete complaint');
+        }
+      }
+    });
+  }
+});
+</script>
+
+<%- include('../partials/footer') %>

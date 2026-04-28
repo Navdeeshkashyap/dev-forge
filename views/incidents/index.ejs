@@ -1,0 +1,99 @@
+<%- include('../partials/header', { title: 'Security Incidents' }) %>
+
+<main class="container">
+
+  <div class="page-header">
+    <h1>Security Incidents</h1>
+  </div>
+
+  <div class="two-col">
+
+    <!-- Left: incidents list -->
+    <div>
+      <% if (incidents.length === 0) { %>
+        <p class="empty-state">No incidents reported yet. Use the form to report a safety, theft, or harassment incident.</p>
+      <% } else { %>
+        <div class="stagger">
+          <% incidents.forEach(inc => { %>
+            <a href="/incidents/<%= inc._id %>" class="incident-item <%= inc.incidentType %>">
+              <div class="flex items-c gap-2 mb-1">
+                <span class="badge" style="background:var(--red-bg);color:#fca5a5;border-color:rgba(239,68,68,.2);text-transform:capitalize">
+                  <%= inc.incidentType %>
+                </span>
+                <span class="badge badge-<%= inc.status %>"><%= inc.status %></span>
+              </div>
+              <div class="fw-5 mb-1 t-sm"><%= inc.title %></div>
+              <p class="t-dim t-xs" style="line-height:1.55">
+                <%= inc.description.length > 110 ? inc.description.slice(0,110)+'…' : inc.description %>
+              </p>
+              <div class="flex gap-2 items-c mt-2">
+                <span class="mono t-xs t-dim"><%= inc.reportedBy?.name %></span>
+                <span class="mono t-xs t-dim"><%= new Date(inc.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) %></span>
+              </div>
+            </a>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Right: report form -->
+    <div>
+      <div class="panel" style="position:sticky;top:68px">
+        <p class="section-head">Report an incident</p>
+
+        <form action="/incidents" method="POST" enctype="multipart/form-data">
+
+          <div class="form-group">
+            <label>Incident type</label>
+            <select name="incidentType" required>
+              <option value="" disabled selected>Select type</option>
+              <option value="theft">Theft</option>
+              <option value="safety">Safety hazard</option>
+              <option value="harassment">Harassment</option>
+              <option value="vandalism">Vandalism</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Title</label>
+            <input type="text" name="title"
+              placeholder="Brief title of the incident" required maxlength="150" />
+          </div>
+
+          <div class="form-group">
+            <label>Location</label>
+            <input type="text" name="location"
+              placeholder="e.g. Hostel Block C, Gate 2" required />
+          </div>
+
+          <div class="form-group">
+            <label>Description</label>
+            <textarea name="description"
+              placeholder="What happened, when did it occur, any witnesses or suspects…"
+              required maxlength="3000" style="min-height:88px"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>
+              Evidence
+              <span class="t-dim" style="text-transform:none;font-weight:400;letter-spacing:0"> — optional</span>
+            </label>
+            <input type="file" name="attachments" accept="image/jpeg,image/png" multiple />
+          </div>
+
+          <button type="submit" class="btn btn-danger w-full" style="background:var(--red-bg);color:var(--red);border-color:rgba(239,68,68,.3)">
+            Report incident
+          </button>
+
+          <p class="hint mt-2">
+            CCTV footage review requests will be auto-generated for all relevant campus zones.
+          </p>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

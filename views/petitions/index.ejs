@@ -1,0 +1,72 @@
+<%- include('../partials/header', { title: 'Petitions' }) %>
+
+<% const GOAL = 50; %>
+
+<main class="container">
+
+  <div class="page-header">
+    <div>
+      <h1>Petitions</h1>
+      <p class="sub"><%= petitions.length %> petition<%= petitions.length !== 1 ? 's' : '' %> · <%= GOAL %> signatures triggers official review</p>
+    </div>
+    <% if (user && user.role === 'student') { %>
+      <a href="/petitions/create" class="btn btn-primary btn-sm">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Start a petition
+      </a>
+    <% } %>
+  </div>
+
+  <% if (petitions.length === 0) { %>
+    <p class="empty-state">
+      No petitions yet.
+      <% if (user && user.role === 'student') { %>
+        <a href="/petitions/create">Start the first one →</a>
+      <% } else if (!user) { %>
+        <a href="/auth/login">Sign in to start a petition →</a>
+      <% } %>
+    </p>
+  <% } else { %>
+    <div class="issue-list stagger">
+      <% petitions.forEach((p) => { %>
+        <%
+          const pct  = Math.min(100, Math.round((p.signatureCount / GOAL) * 100));
+          const reached = p.signatureCount >= GOAL;
+        %>
+        <a href="/petitions/<%= p._id %>" class="petition-row">
+
+          <div class="petition-sigs">
+            <div class="ps-n"><%= p.signatureCount %></div>
+            <div class="ps-l">signed</div>
+          </div>
+
+          <div class="petition-body min-0">
+            <div class="petition-title truncate"><%= p.title %></div>
+            <div class="flex gap-2 items-c" style="margin-top:4px">
+              <span class="badge badge-<%= p.category %>"><%= p.category %></span>
+              <span class="badge badge-<%= p.status %>"><%= p.status %></span>
+              <% if (reached) { %>
+                <span class="badge" style="background:var(--green-bg);color:var(--green-l);border-color:rgba(22,163,74,.25)">Goal reached</span>
+              <% } %>
+              <!-- Progress bar inline -->
+              <div style="flex:1;height:3px;background:var(--bg-3);border-radius:99px;overflow:hidden;max-width:120px">
+                <div style="height:100%;border-radius:99px;width:<%= pct %>%;background:<%= reached ? 'var(--green)' : 'var(--green-l)' %>"></div>
+              </div>
+              <span class="t-xs mono t-dim"><%= pct %>%</span>
+            </div>
+          </div>
+
+          <span class="issue-date">
+            <%= new Date(p.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) %>
+          </span>
+
+        </a>
+      <% }) %>
+    </div>
+  <% } %>
+
+</main>
+
+<%- include('../partials/footer') %>
