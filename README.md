@@ -2,6 +2,8 @@
 
 ## Overview
 
+
+
 Resolve is a full-stack web platform where students file and track complaints across campus categories (Hostel, Mess, WiFi, Academics, Transport, Safety, Other). Complaints auto-route to the responsible authority, accumulate upvotes from affected peers, and auto-escalate based on upvote thresholds (10 = trending, 25 = dean level, 50 = grievance committee). Authorities resolve complaints with uploaded evidence; students can dispute resolutions. A public transparency dashboard tracks resolution rates and SLA compliance per authority.
 
 Additional modules:
